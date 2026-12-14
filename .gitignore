@@ -1,0 +1,11 @@
+.DS_Store
+.env
+.env.*
+*.before-v1
+*.bak
+*.log
+.vscode/
+.idea/
+.claude/
+__pycache__/
+node_modules/
