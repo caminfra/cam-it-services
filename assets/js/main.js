@@ -91,10 +91,104 @@
     syncCity();
   }
 
-  // Browser-native validation and submission to third-party service.
-  if (form) {
+  // Validation messages next to each field, and a clear message if sending fails.
+  // Without JavaScript the form still posts normally with the browser's own checks.
+  if (form && window.fetch && window.FormData) {
+    var status = document.getElementById('form-status');
+    var button = form.querySelector('button[type="submit"]');
+    var buttonText = button.textContent;
+    var messages = {
+      'f-name': 'Please enter your name.',
+      'f-email': 'Please enter your email so we can reply.',
+      'f-type': 'Please choose Remote, In-Home, or Not sure.',
+      'f-city': 'Please enter your city or ZIP for an in-home visit.',
+      'f-message': 'Please tell us what you need help with.'
+    };
+    form.noValidate = true;
+
+    var showError = function (input, text) {
+      var id = input.id + '-error';
+      var note = document.getElementById(id);
+      if (!text) {
+        if (note) note.remove();
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+        return;
+      }
+      if (!note) {
+        note = document.createElement('p');
+        note.id = id;
+        note.className = 'field-error';
+        input.closest('.field').appendChild(note);
+      }
+      note.textContent = text;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', id);
+    };
+    var check = function (input) {
+      if (input.required && !input.value.trim()) return messages[input.id] || 'Please fill this in.';
+      if (input.validity.typeMismatch) return 'That email doesn’t look right. Example: name@example.com';
+      return '';
+    };
+    var inputs = Array.prototype.slice.call(form.querySelectorAll('.field input, .field select, .field textarea'));
+    var setStatus = function (text) {
+      status.textContent = text;
+      status.hidden = !text;
+    };
+    // Once a field is marked, clear its message as soon as it is fixed
+    ['input', 'change'].forEach(function (type) {
+      form.addEventListener(type, function () {
+        var left = 0;
+        inputs.forEach(function (input) {
+          if (input.getAttribute('aria-invalid') !== 'true') return;
+          var text = check(input);
+          showError(input, text);
+          if (text) left += 1;
+        });
+        if (!left) setStatus('');
+      });
+    });
+
     form.addEventListener('submit', function (event) {
-      if (!form.checkValidity()) { event.preventDefault(); form.reportValidity(); }
+      event.preventDefault();
+      if (button.disabled) return;
+      var invalid = inputs.filter(function (input) {
+        var text = check(input);
+        showError(input, text);
+        return text;
+      });
+      if (invalid.length) {
+        setStatus('Your request hasn’t been sent yet. Please fix the ' +
+          (invalid.length === 1 ? 'field' : invalid.length + ' fields') + ' marked in red.');
+        invalid[0].focus({ preventScroll: true });
+        invalid[0].closest('.field').scrollIntoView({ block: 'center' });
+        return;
+      }
+
+      setStatus('');
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      var data = new FormData(form);
+      var thanks = data.get('redirect') || '/thanks.html';
+      data.delete('redirect'); // handled here, so the reply comes back as JSON
+      fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data })
+        .then(function (response) {
+          return response.json().then(function (result) {
+            if (!response.ok || !result.success) throw new Error(result.message || 'Request failed');
+            window.location.href = thanks;
+          });
+        })
+        .catch(function () {
+          button.disabled = false;
+          button.textContent = buttonText;
+          setStatus('Sorry, we couldn’t confirm your request was sent. Everything you typed is still here, so you can try again, or call (601) 761-9783.');
+          status.scrollIntoView({ block: 'center' });
+        });
+    });
+    // Coming back with the browser's Back button should not leave the button stuck
+    window.addEventListener('pageshow', function () {
+      button.disabled = false;
+      button.textContent = buttonText;
     });
   }
 })();
