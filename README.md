@@ -43,7 +43,7 @@ Phase 1 focused on building and refining the public-facing CamGotIt IT Services 
 
 Live site: **https://camgotit.com/**
 
-The site uses the CamGotIT **black / chrome / orange** brand and the CG slash logo.
+The site uses the CamGotIT **white / orange / black / chrome** brand and the CG slash logo.
 
 ### Core Services
 
@@ -53,17 +53,17 @@ The site uses the CamGotIT **black / chrome / orange** brand and the CG slash lo
 * **Security & Backup** — remote $49, in-home $59
 * **Network & Wi-Fi** — in-home $59
 * **New Computer Setup** — in-home $99
+* **Home Safety Checkup** — in-home from $99, up to 90 minutes and three devices
+* **Kids’ Device Setup** — in-home from $99, up to 90 minutes and three devices
 
 ### Page sections
 
-Launch banner · hero · Remote and In-Home options · services with prices · pricing rules and grand opening offer · Why choose CamGotIT (About) · How it works · service area · Request a Free Quote form · footer
-
-The grand opening banner and offer carry a `data-promo-ends` date, and `assets/js/main.js` removes them automatically once it passes.
+Hero · services with prices · Home Safety Checkup and Kids’ Device Setup · pricing rules · Why choose CamGotIT (About) · How it works · service area · Request a Free Quote form · footer
 
 ### Responsive design
 
-* Desktop, tablet, and phone layouts (tested at 1440px, 768px, and 375px)
-* Slide-in mobile menu with a Services submenu
+* Desktop, tablet, and phone layouts (tested at 1440px, 768px, and 390px)
+* Drop-down mobile menu
 * Service cards stack in one column on phones
 * Sticky mobile **Get a Quote / Call** bar
 * Keyboard accessible, with skip link, visible focus states, and reduced-motion support
@@ -77,7 +77,7 @@ GitHub Pages is static hosting, so the quote form posts to **Web3Forms**, which 
 ## 🛠️ Technologies Used
 
 * HTML5, CSS3, and vanilla JavaScript (no build step)
-* Google Fonts (Montserrat, Inter, Michroma)
+* Google Fonts (Barlow, Barlow Semi Condensed, Michroma)
 * GitHub Pages (deployed from the `main` branch root)
 
 ---
